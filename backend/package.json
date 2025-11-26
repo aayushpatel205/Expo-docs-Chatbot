@@ -1,0 +1,21 @@
+{
+  "type": "module",
+  "dependencies": {
+    "@genkit-ai/googleai": "^1.21.0",
+    "body-parser": "^2.2.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "genkit": "^1.21.0",
+    "genkitx-astra-db": "^0.3.0",
+    "node-fetch": "^3.3.2",
+    "path": "^0.12.7",
+    "stream-chat": "^9.26.0",
+    "url": "^0.11.4"
+  },
+  "scripts": {
+    "start": "GENKIT_ENV=dev node index.js",
+    "dev": "genkit start",
+    "ui": "genkit ui"
+  }
+}

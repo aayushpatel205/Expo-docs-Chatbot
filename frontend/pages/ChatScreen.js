@@ -6,14 +6,13 @@ import {
   FlatList,
   Platform,
   Keyboard,
-  TouchableOpacity,
-  Image,
-  Linking,
+  TouchableOpacity
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Fontawesome from "react-native-vector-icons/FontAwesome";
 import InputBox from "../components/InputBox";
 import OptionsMenu from "../components/OptionsMenu";
+import Markdown from "react-native-markdown-display";
 
 const ChatScreen = ({ navigation }) => {
   const [behaviour, setBehaviour] = useState("padding");
@@ -25,10 +24,6 @@ const ChatScreen = ({ navigation }) => {
   const [selectedOption, setSelectedOption] = useState(null);
   // "video", "expo"
 
-  const openYouTube = (videoId) => {
-    const url = `https://www.youtube.com/watch?v=${videoId}`;
-    Linking.openURL(url);
-  };
   const uuid = () =>
     Date.now().toString() + Math.random().toString(36).slice(2);
 
@@ -50,44 +45,80 @@ const ChatScreen = ({ navigation }) => {
   const renderMessage = ({ item }) => {
     const isUser = item.sender === "user";
     return (
-      <TouchableOpacity
-        onPress={() => {
-          openYouTube(item?.videoId);
+      <View
+        style={{
+          width: "100%",
+          flexDirection: isUser ? "row-reverse" : "row",
+          marginVertical: 6,
         }}
       >
         <View
           style={{
-            width: "100%",
-            flexDirection: isUser ? "row-reverse" : "row",
-            marginVertical: 6,
+            maxWidth: "75%",
+            backgroundColor: isUser ? "#3D7DFF" : "#2A2A2A",
+            padding: 12,
+            borderRadius: 18,
+            borderBottomRightRadius: isUser ? 0 : 18,
+            borderBottomLeftRadius: isUser ? 18 : 0,
           }}
         >
-          <View
-            style={{
-              maxWidth: "75%",
-              backgroundColor: isUser ? "#3D7DFF" : "#2A2A2A",
-              padding: 12,
-              borderRadius: 18,
-              borderBottomRightRadius: isUser ? 0 : 18,
-              borderBottomLeftRadius: isUser ? 18 : 0,
-            }}
-          >
-            <Text style={{ color: "white", fontSize: 16 }}>{item.text}</Text>
-
-            {item?.image && (
-              <View style={{ marginTop: 8 }}>
-                <Image
-                  source={{ uri: item.image }}
-                  style={{ width: "100%", minHeight: 150, borderRadius: 10 }}
-                />
-              </View>
-            )}
-          </View>
+          {
+            isUser ? <Text style={{ color: "white", fontSize: 16 }}>{item.text}</Text> : <Markdown style={markdownStyles}>{item.text}</Markdown>
+          }
         </View>
-      </TouchableOpacity>
+      </View>
     );
   };
 
+  const markdownStyles = {
+    body: {
+      color: "#FFFFFF", // normal text
+    },
+    text: {
+      color: "#FFFFFF",
+    },
+    strong: {
+      color: "#FFFFFF", // **bold**
+    },
+    em: {
+      color: "#FFFFFF", // *italic*
+    },
+    link: {
+      color: "#4DA6FF", // or #fff if you want links white
+    },
+    heading1: { color: "#FFFFFF" },
+    heading2: { color: "#FFFFFF" },
+    heading3: { color: "#FFFFFF" },
+
+    code_inline: {
+    backgroundColor: '#2a2a2a',
+    color: '#3d7dff',
+    padding: 2,
+    borderRadius: 4,
+  },
+
+  // MULTILINE CODE BLOCKS (```)
+  code_block: {
+    backgroundColor: '#1E1E1E',
+    color: '#3d7dff',
+    padding: 10,
+    borderRadius: 8,
+  },
+
+  // IMPORTANT → needed for fenced blocks like ```javascript
+  fence: {
+    backgroundColor: '#1E1E1E',
+    color: '#fff',
+    padding: 10,
+    borderRadius: 8,
+  },
+
+    blockquote: {
+      backgroundColor: "transparent",
+      borderLeftColor: "#666",
+      color: "#FFFFFF",
+    },
+  };
   // NEW — menu UI
   const renderMenu = () => {
     if (!menuVisible) return null;
@@ -120,7 +151,7 @@ const ChatScreen = ({ navigation }) => {
         <Text
           style={{ color: "white", fontSize: 26, fontFamily: "Inter-Bold" }}
         >
-          BrainBox
+          Expo Docs RAG
         </Text>
 
         {/* 3-dots menu button */}
@@ -156,7 +187,11 @@ const ChatScreen = ({ navigation }) => {
           style={{ flex: 1 }}
         />
 
-        <InputBox setMessages={setMessages} setLoading={setLoading} />
+        <InputBox
+          setMessages={setMessages}
+          setLoading={setLoading}
+          selectedOption={selectedOption}
+        />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

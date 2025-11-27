@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View, TouchableOpacity, TextInput } from "react-native";
 import Fontawesome from "react-native-vector-icons/FontAwesome";
-import axios from "axios";
+import { generateExpoDocsAnswer } from "../services/generateExpoDocsAnswer";
 
 const InputBox = ({ setMessages, setLoading }) => {
   const uuid = () =>
@@ -9,61 +9,22 @@ const InputBox = ({ setMessages, setLoading }) => {
   const [input, setInput] = useState("");
   const handleSend = async () => {
     if (!input.trim()) return;
-
     try {
-      setLoading(true);
-      // User message
       setMessages((prevMessages) => [
         ...prevMessages,
         { id: uuid(), text: input, sender: "user" },
       ]);
       setInput("");
-
-      const response = await axios.post(
-        "http://192.168.1.7:5000/api/fetch-videos",
-        { question: input }
-      );
-
+      setLoading(true);
+      const response = await generateExpoDocsAnswer(input);
       setLoading(false);
-
-      if (response.data.answer.result.relevant === false) {
-        // AI not relevant message
-        setMessages((prevMessages) => [
-          ...prevMessages,
-          {
-            id: uuid(),
-            text: "Sorry, I can only help with questions related to Expo and React Native.",
-            sender: "ai",
-          },
-        ]);
-      } else {
-        // AI intro message
-        setMessages((prevMessages) => [
-          ...prevMessages,
-          {
-            id: uuid(),
-            text: "Here are some of the relevant videos I found , click on the video to generate the summary.",
-            sender: "ai",
-          },
-        ]);
-
-        // AI video results
-        response.data.answer?.result?.videos?.forEach((video) => {
-          setMessages((prevMessages) => [
-            ...prevMessages,
-            {
-              id: uuid(),
-              text: video.title,
-              image: video.thumbnail,
-              sender: "ai",
-              videoId: video.videoId,
-            },
-          ]);
-        });
-      }
+      setMessages((prevMessages) => [
+        ...prevMessages,
+        { id: uuid(), text: response, sender: "ai" },
+      ]);
+      setInput("");
     } catch (error) {
-      setLoading(false);
-      console.error("Error fetching videos:", error);
+      console.log("Error generating response for rag !!", error);
     }
   };
   return (
